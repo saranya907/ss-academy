@@ -1,9 +1,14 @@
 import { useState } from 'react';
+import emailjs from '@emailjs/browser';
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+
+const SERVICE_ID = 'service_sofzcxh';
+const TEMPLATE_ID = 'template_69cyek8';
+const PUBLIC_KEY = '12kKlzsioyTkJuKUd';
 
 const contactInfo = [
   {
@@ -14,7 +19,7 @@ const contactInfo = [
   {
     icon: Phone,
     title: 'Call Us',
-    details: ['+91 98765 43210', '+91 98765 43211'],
+    details: ['+9123456780', '+0123456789'],
   },
   {
     icon: Mail,
@@ -32,6 +37,7 @@ const Contact = () => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -39,7 +45,9 @@ const Contact = () => {
     message: '',
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     setFormData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
@@ -50,183 +58,119 @@ const Contact = () => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simulate form submission (replace with EmailJS integration)
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    try {
+      await emailjs.send(
+        SERVICE_ID,
+        TEMPLATE_ID,
+        {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          message: formData.message,
+        },
+        PUBLIC_KEY
+      );
 
-    setIsSubmitting(false);
-    setIsSubmitted(true);
-    setFormData({ name: '', email: '', phone: '', message: '' });
+      setIsSubmitted(true);
+      setFormData({ name: '', email: '', phone: '', message: '' });
 
-    toast({
-      title: 'Message Sent!',
-      description: 'We will get back to you within 24 hours.',
-    });
+      toast({
+        title: 'Message Sent Successfully',
+        description: 'We will contact you within 24 hours.',
+      });
 
-    // Reset success state after 5 seconds
-    setTimeout(() => setIsSubmitted(false), 5000);
+      setTimeout(() => setIsSubmitted(false), 5000);
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to send message. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
-    <section id="contact" className="py-20 md:py-28 bg-background">
+    <section id="contact" className="py-20 bg-background">
       <div className="container mx-auto px-4">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 bg-accent px-4 py-2 rounded-full mb-6">
-            <span className="w-2 h-2 bg-primary rounded-full" />
-            <span className="text-primary text-sm font-semibold">Contact Us</span>
-          </div>
-          <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6">
-            Get In <span className="text-primary">Touch</span>
-          </h2>
-          <p className="text-muted-foreground text-lg">
-            Have questions about our courses or want to enroll? 
-            Reach out to us and we'll get back to you as soon as possible.
-          </p>
-        </div>
+        <div className="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
 
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 max-w-6xl mx-auto">
           {/* Contact Form */}
-          <div className="bg-card rounded-3xl p-6 md:p-10 shadow-soft border border-border">
-            <h3 className="font-serif text-2xl font-bold text-foreground mb-6">
-              Send us a Message
-            </h3>
+          <div className="bg-card p-8 rounded-3xl shadow-soft border">
+            <h3 className="text-2xl font-bold mb-6">Send us a Message</h3>
 
             {isSubmitted ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-                  <CheckCircle className="w-8 h-8 text-primary" />
-                </div>
-                <h4 className="font-serif text-xl font-bold text-foreground mb-2">
-                  Thank You!
-                </h4>
-                <p className="text-muted-foreground">
-                  Your message has been sent successfully. We'll contact you soon.
+              <div className="text-center py-12">
+                <CheckCircle className="w-12 h-12 text-primary mx-auto mb-4" />
+                <p className="text-lg font-semibold">
+                  Thank you! Your message has been sent.
                 </p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid sm:grid-cols-2 gap-5">
-                  <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-foreground mb-2">
-                      Full Name *
-                    </label>
-                    <Input
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      placeholder="Enter your name"
-                      required
-                      className="h-12 rounded-xl"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
-                      Email Address *
-                    </label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      placeholder="Enter your email"
-                      required
-                      className="h-12 rounded-xl"
-                    />
-                  </div>
-                </div>
+                <Input
+                  name="name"
+                  placeholder="Full Name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                />
 
-                <div>
-                  <label htmlFor="phone" className="block text-sm font-medium text-foreground mb-2">
-                    Phone Number *
-                  </label>
-                  <Input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    placeholder="Enter your phone number"
-                    required
-                    className="h-12 rounded-xl"
-                  />
-                </div>
+                <Input
+                  type="email"
+                  name="email"
+                  placeholder="Email Address"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                />
 
-                <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-foreground mb-2">
-                    Your Message *
-                  </label>
-                  <Textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    placeholder="Tell us about your requirements..."
-                    required
-                    rows={4}
-                    className="rounded-xl resize-none"
-                  />
-                </div>
+                <Input
+                  type="tel"
+                  name="phone"
+                  placeholder="Phone Number"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  required
+                />
+
+                <Textarea
+                  name="message"
+                  placeholder="Your Message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  rows={4}
+                  required
+                />
 
                 <Button
                   type="submit"
-                  size="lg"
                   disabled={isSubmitting}
-                  className="w-full h-14 text-lg font-semibold rounded-xl bg-primary hover:bg-primary/90 shadow-soft hover:shadow-medium transition-all"
+                  className="w-full h-12"
                 >
-                  {isSubmitting ? (
-                    <span className="flex items-center gap-2">
-                      <div className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
-                      Sending...
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-2">
-                      Send Message
-                      <Send className="w-5 h-5" />
-                    </span>
-                  )}
+                  {isSubmitting ? 'Sending...' : 'Send Message'}
+                  <Send className="ml-2 w-4 h-4" />
                 </Button>
               </form>
             )}
           </div>
 
-          {/* Contact Information */}
-          <div className="space-y-6">
-            <div className="grid sm:grid-cols-2 gap-4">
-              {contactInfo.map((item) => (
-                <div
-                  key={item.title}
-                  className="bg-card p-5 rounded-2xl shadow-soft border border-border hover:shadow-medium hover:border-primary/30 transition-all group"
-                >
-                  <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-primary transition-colors">
-                    <item.icon className="w-6 h-6 text-primary group-hover:text-primary-foreground transition-colors" />
-                  </div>
-                  <h4 className="font-semibold text-foreground mb-2">{item.title}</h4>
-                  {item.details.map((detail, index) => (
-                    <p key={index} className="text-muted-foreground text-sm">
-                      {detail}
-                    </p>
-                  ))}
-                </div>
-              ))}
-            </div>
-
-            {/* Map Placeholder */}
-            <div className="bg-card rounded-2xl overflow-hidden shadow-soft border border-border h-64 md:h-80">
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3671.9014085769474!2d72.55710491496757!3d23.02475098494997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395e84ffc0000001%3A0x1e4f4f0f4f4f4f4f!2sAhmedabad%2C%20Gujarat!5e0!3m2!1sen!2sin!4v1620000000000!5m2!1sen!2sin"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title="SS Academy Location"
-                className="grayscale hover:grayscale-0 transition-all duration-500"
-              />
-            </div>
+          {/* Contact Info */}
+          <div className="grid sm:grid-cols-2 gap-4">
+            {contactInfo.map((item) => (
+              <div key={item.title} className="bg-card p-5 rounded-2xl border">
+                <item.icon className="w-6 h-6 text-primary mb-2" />
+                <h4 className="font-semibold">{item.title}</h4>
+                {item.details.map((d, i) => (
+                  <p key={i} className="text-sm text-muted-foreground">
+                    {d}
+                  </p>
+                ))}
+              </div>
+            ))}
           </div>
+
         </div>
       </div>
     </section>
